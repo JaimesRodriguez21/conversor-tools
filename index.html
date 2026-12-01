@@ -99,16 +99,16 @@
      disponible gracias a auto-fill, sin necesidad de media queries. */
   .tool-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-    gap: 0.6rem;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
     margin-bottom: 1.4rem;
   }
   .tool-card {
     display: flex;
     align-items: flex-start;
-    gap: 0.7rem;
+    gap: 0.5rem;
     text-align: left;
-    padding: 0.85rem 0.95rem;
+    padding: 0.55rem 0.65rem;
     border-radius: var(--radius-md);
     border: 1.5px solid var(--border);
     background: var(--panel-soft);
@@ -118,18 +118,18 @@
   }
   .tool-card:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
   .tool-card-icon {
-    width: 32px; height: 32px;
-    border-radius: 9px;
+    width: 26px; height: 26px;
+    border-radius: 7px;
     background: var(--panel);
     border: 1px solid var(--border);
     display: flex; align-items: center; justify-content: center;
     flex-shrink: 0;
     transition: background 0.15s ease, border-color 0.15s ease;
   }
-  .tool-card-icon svg { width: 16px; height: 16px; color: var(--muted); transition: color 0.15s ease; }
-  .tool-card-text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
-  .tool-card-name { font-size: 0.87rem; font-weight: 700; color: var(--text); line-height: 1.3; }
-  .tool-card-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.4; }
+  .tool-card-icon svg { width: 14px; height: 14px; color: var(--muted); transition: color 0.15s ease; }
+  .tool-card-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; }
+  .tool-card-name { font-size: 0.78rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+  .tool-card-desc { font-size: 0.68rem; color: var(--muted); line-height: 1.35; }
 
   .tool-card.active {
     background: var(--panel);
@@ -395,11 +395,11 @@
     h1 { font-size: 1.22rem; }
     .subtitle { font-size: 0.86rem; margin: 0.5rem 0 1.4rem; }
 
-    /* En mobile las tarjetas de herramientas pasan a una sola columna,
-       mas facil de leer y tocar que una grilla apretada. */
-    .tool-grid { grid-template-columns: 1fr; gap: 0.5rem; }
-    .tool-card { padding: 0.75rem 0.85rem; }
-    .tool-card-desc { font-size: 0.74rem; }
+    /* En mobile no caben 4 columnas legibles: se usan 2 columnas compactas
+       y se oculta la descripcion para que las tarjetas sigan siendo bajas. */
+    .tool-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+    .tool-card { padding: 0.55rem 0.6rem; align-items: center; }
+    .tool-card-desc { display: none; }
 
     .panel { padding: 1.1rem; border-radius: var(--radius-md); }
 
@@ -463,6 +463,15 @@
       <span class="tool-card-text">
         <span class="tool-card-name">Archivo &rarr; Hex / Base64</span>
         <span class="tool-card-desc">Sube un archivo y compartelo como texto</span>
+      </span>
+    </button>
+    <button class="tool-card" data-tab="textEncode">
+      <span class="tool-card-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 6h9M9.5 6v12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m15 13 2.5 2.5L15 18M20 13l-2.5 2.5L20 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      <span class="tool-card-text">
+        <span class="tool-card-name">Texto &harr; Base64 / Hex</span>
+        <span class="tool-card-desc">Pega texto y codificalo en base64 o hexadecimal</span>
       </span>
     </button>
     <button class="tool-card" data-tab="csvJson">
@@ -575,6 +584,53 @@
         <button class="secondary" id="btnDownloadGz">
           <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Descargar tambien el .gz
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-textEncode">
+    <div class="row">
+      <label>Direccion</label>
+      <p class="hint">Elige si quieres codificar texto plano o recuperar el texto a partir de base64 / hexadecimal.</p>
+      <div class="format-toggle">
+        <button class="chip-btn active" id="txtDirEncode" type="button">Texto &rarr; Codificado</button>
+        <button class="chip-btn" id="txtDirDecode" type="button">Codificado &rarr; Texto</button>
+      </div>
+    </div>
+    <div class="row">
+      <label>Formato</label>
+      <div class="format-toggle">
+        <button class="chip-btn active" id="txtFmtB64" type="button">Base64</button>
+        <button class="chip-btn" id="txtFmtHex" type="button">Hex</button>
+      </div>
+    </div>
+    <div class="row">
+      <label for="txtEncInput" id="txtEncInputLabel">Texto de entrada</label>
+      <p class="hint" id="txtEncInputHint">Pega cualquier texto (acentos, emojis y saltos de linea incluidos). Se codifica como UTF-8.</p>
+      <textarea id="txtEncInput" placeholder="Hola mundo, esto es una prueba..."></textarea>
+    </div>
+    <div class="actions">
+      <button class="primary" id="btnTxtEncConvert">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 7h10M7 12h10M7 17h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+        Convertir
+      </button>
+      <button class="secondary" id="btnTxtEncSwap">Usar resultado como entrada</button>
+      <button class="secondary" id="btnTxtEncClear">Limpiar</button>
+    </div>
+    <div class="status" id="txtEncStatus"></div>
+    <div id="txtEncOutputRow" style="display:none;">
+      <hr class="divider">
+      <div class="row">
+        <div class="output-head">
+          <label for="txtEncOutput" style="margin-bottom:0;" id="txtEncOutputLabel">Resultado (Base64)</label>
+        </div>
+        <textarea id="txtEncOutput" readonly></textarea>
+      </div>
+      <div class="actions">
+        <button class="secondary" id="btnTxtEncCopy">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" stroke="currentColor" stroke-width="1.6"/></svg>
+          Copiar al portapapeles
         </button>
       </div>
     </div>
@@ -1074,6 +1130,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     decodeHex: document.getElementById("panel-decodeHex"),
     decodeB64: document.getElementById("panel-decodeB64"),
     encode: document.getElementById("panel-encode"),
+    textEncode: document.getElementById("panel-textEncode"),
     csvJson: document.getElementById("panel-csvJson"),
     timestamp: document.getElementById("panel-timestamp"),
     mdPdf: document.getElementById("panel-mdPdf")
@@ -1382,6 +1439,162 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var n,r,i,a,
     var base = selectedFile ? selectedFile.name : "archivo";
     triggerDownload(blob, base + ".gz");
   });
+
+  // ---------- Pestana: Texto <-> Base64 / Hex ----------
+  // A diferencia de "Archivo -> Hex / Base64", aqui no se comprime con gzip:
+  // el texto se pasa a bytes UTF-8 y se codifica directamente, que es lo que
+  // se espera al pegar algo como "Hola" y obtener "SG9sYQ==" o "486f6c61".
+  (function () {
+    var input = document.getElementById("txtEncInput");
+    var inputLabel = document.getElementById("txtEncInputLabel");
+    var inputHint = document.getElementById("txtEncInputHint");
+    var output = document.getElementById("txtEncOutput");
+    var outputLabel = document.getElementById("txtEncOutputLabel");
+    var outputRow = document.getElementById("txtEncOutputRow");
+    var statusEl = document.getElementById("txtEncStatus");
+    var dirEncode = document.getElementById("txtDirEncode");
+    var dirDecode = document.getElementById("txtDirDecode");
+    var fmtB64 = document.getElementById("txtFmtB64");
+    var fmtHex = document.getElementById("txtFmtHex");
+    var direction = "encode";
+    var format = "base64";
+
+    function formatName() { return format === "hex" ? "Hex" : "Base64"; }
+
+    function refreshLabels() {
+      dirEncode.classList.toggle("active", direction === "encode");
+      dirDecode.classList.toggle("active", direction === "decode");
+      fmtB64.classList.toggle("active", format === "base64");
+      fmtHex.classList.toggle("active", format === "hex");
+      if (direction === "encode") {
+        inputLabel.textContent = "Texto de entrada";
+        inputHint.textContent = "Pega cualquier texto (acentos, emojis y saltos de linea incluidos). Se codifica como UTF-8.";
+        input.placeholder = "Hola mundo, esto es una prueba...";
+        outputLabel.textContent = "Resultado (" + formatName() + ")";
+      } else {
+        inputLabel.textContent = formatName() + " de entrada";
+        inputHint.textContent = format === "hex"
+          ? "Pega el hexadecimal. Se ignoran espacios, saltos de linea, prefijos 0x y separadores como : - ,"
+          : "Pega el base64 (estandar o URL-safe). Se ignoran espacios y saltos de linea; el relleno = es opcional.";
+        input.placeholder = format === "hex" ? "48 6f 6c 61 20 6d 75 6e 64 6f" : "SG9sYSBtdW5kbw==";
+        outputLabel.textContent = "Resultado (texto)";
+      }
+    }
+
+    function resetOutput() {
+      output.value = "";
+      outputRow.style.display = "none";
+      clearStatus(statusEl);
+    }
+
+    function setDirection(dir) { direction = dir; resetOutput(); refreshLabels(); }
+    function setFormat(fmt) {
+      format = fmt;
+      refreshLabels();
+      // Al codificar, cambiar de formato reconvierte al instante el mismo texto.
+      if (direction === "encode" && outputRow.style.display !== "none") convert();
+      else resetOutput();
+    }
+
+    dirEncode.addEventListener("click", function () { setDirection("encode"); });
+    dirDecode.addEventListener("click", function () { setDirection("decode"); });
+    fmtB64.addEventListener("click", function () { setFormat("base64"); });
+    fmtHex.addEventListener("click", function () { setFormat("hex"); });
+
+    function cleanHex(text) {
+      var s = text.replace(/0x/gi, "").replace(/[\s:,;\-]/g, "");
+      if (/[^0-9a-fA-F]/.test(s)) throw new Error("El texto contiene caracteres que no son hexadecimales.");
+      if (s.length % 2 !== 0) throw new Error("La cantidad de digitos hexadecimales es impar (" + s.length + "); falta o sobra un caracter.");
+      return s;
+    }
+
+    function cleanBase64(text) {
+      var s = text.replace(/\s/g, "");
+      if (/[^A-Za-z0-9+/_=-]/.test(s)) throw new Error("El texto contiene caracteres que no son base64.");
+      if (s.replace(/=+$/, "").length % 4 === 1) throw new Error("La longitud del base64 no es valida; parece incompleto.");
+      return s;
+    }
+
+    function chips(items) {
+      return '<div class="meta-chip-row">' + items.map(function (t) {
+        return '<span class="meta-chip">' + t + "</span>";
+      }).join("") + "</div>";
+    }
+
+    function convert() {
+      var text = input.value;
+      if (!text) {
+        setStatus(statusEl, "err", "Pega primero el texto que quieres convertir.");
+        return;
+      }
+      try {
+        if (direction === "encode") {
+          var bytes = new TextEncoder().encode(text);
+          output.value = format === "hex" ? bytesToHex(bytes) : bytesToBase64(bytes);
+          outputRow.style.display = "block";
+          setStatus(statusEl, "ok", "Texto codificado en " + formatName() + "." + chips([
+            text.length.toLocaleString("es") + " caracteres de texto",
+            bytes.length.toLocaleString("es") + " bytes UTF-8",
+            output.value.length.toLocaleString("es") + " caracteres " + formatName().toLowerCase()
+          ]));
+        } else {
+          var raw = format === "hex" ? hexToBytes(cleanHex(text)) : base64ToBytes(cleanBase64(text));
+          if (!raw.length) throw new Error("No se encontraron datos para decodificar.");
+          var decoded, warn = false;
+          try {
+            decoded = new TextDecoder("utf-8", { fatal: true }).decode(raw);
+          } catch (e) {
+            decoded = new TextDecoder("utf-8").decode(raw);
+            warn = true;
+          }
+          output.value = decoded;
+          outputRow.style.display = "block";
+          var msg = formatName() + " decodificado a texto." + chips([
+            raw.length.toLocaleString("es") + " bytes",
+            decoded.length.toLocaleString("es") + " caracteres de texto"
+          ]);
+          if (warn) {
+            msg += '<div style="margin-top:0.5rem;font-weight:500;">Los datos no son texto UTF-8 valido (puede ser un archivo binario). Los caracteres no reconocidos se muestran como &#65533;. Si es un archivo, usa "' + formatName() + ' &rarr; Archivo".</div>';
+          }
+          setStatus(statusEl, warn ? "warn" : "ok", msg);
+        }
+      } catch (err) {
+        output.value = "";
+        outputRow.style.display = "none";
+        setStatus(statusEl, "err", "No se pudo convertir: " + err.message);
+      }
+    }
+
+    document.getElementById("btnTxtEncConvert").addEventListener("click", convert);
+
+    document.getElementById("btnTxtEncSwap").addEventListener("click", function () {
+      if (!output.value) {
+        setStatus(statusEl, "err", "Primero convierte algo para poder usar el resultado como entrada.");
+        return;
+      }
+      var result = output.value;
+      setDirection(direction === "encode" ? "decode" : "encode");
+      input.value = result;
+    });
+
+    document.getElementById("btnTxtEncClear").addEventListener("click", function () {
+      input.value = "";
+      resetOutput();
+    });
+
+    document.getElementById("btnTxtEncCopy").addEventListener("click", function () {
+      output.select();
+      var done = function () { setStatus(statusEl, "ok", "Resultado copiado al portapapeles."); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(output.value).then(done).catch(function () { document.execCommand("copy"); done(); });
+      } else {
+        document.execCommand("copy");
+        done();
+      }
+    });
+
+    refreshLabels();
+  })();
 
   // ---------- Pestana: CSV <-> JSON ----------
   (function () {
